@@ -8,4 +8,5 @@ import org.springframework.stereotype.Repository;
 @Repository
 public interface MailsRepo extends JpaRepository<Mails, Integer> {
     Mails findBySenderAndRecipient(String sender, String recipient);
+    Mails findMailsById(int id);
 }

@@ -1,4 +1,4 @@
-package com.example.demo.configs;
+package com.example.demo.kafkaConfigs;
 
 
 import org.apache.kafka.common.serialization.Serdes;

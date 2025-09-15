@@ -1,4 +1,4 @@
-package com.example.demo.configs;
+package com.example.demo.authConfigs;
 
 
 import com.example.demo.services.impl.JWTServiceImpl;
@@ -9,8 +9,6 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import lombok.NonNull;
 import lombok.RequiredArgsConstructor;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.context.ApplicationContext;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.core.userdetails.UserDetails;
@@ -61,6 +59,7 @@ public class JWTFilter extends OncePerRequestFilter {
             jwtToken = authHeader.substring(7);
             username = jwtService.extractUserName(jwtToken);
         } catch (Exception e) {
+            e.printStackTrace();
             response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
             response.getWriter().write("Invalid token: " + e.getMessage());
             return;

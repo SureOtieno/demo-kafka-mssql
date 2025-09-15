@@ -1,8 +1,10 @@
 package com.example.demo.controllers;
 
 
-import com.example.demo.configs.AuthenticationResponse;
+import com.example.demo.dto.AuthenticationResponse;
+import com.example.demo.dto.GenericResponse;
 import com.example.demo.dto.UserRequest;
+import com.example.demo.model.EntityUser;
 import com.example.demo.services.EntityUserService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
@@ -18,13 +20,13 @@ public class AuthController {
     EntityUserService entityUserService;
 
     @PostMapping("/signup")
-    public ResponseEntity<Object> registerUser(@RequestBody UserRequest userRequest){
+    public ResponseEntity<GenericResponse<EntityUser>> registerUser(@RequestBody UserRequest userRequest){
         return entityUserService.register(userRequest);
     }
 
     @PostMapping("/login")
-    public ResponseEntity<AuthenticationResponse> loginUser(@RequestBody UserRequest.AppUserRequestLogin userRequest) throws Exception{
-        return ResponseEntity.ok(entityUserService.login(userRequest));
+    public ResponseEntity<AuthenticationResponse<Object>> loginUser(@RequestBody UserRequest.AppUserRequestLogin userRequest) throws Exception{
+        return entityUserService.login(userRequest);
     }
 
 }

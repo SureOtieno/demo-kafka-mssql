@@ -1,4 +1,4 @@
-package com.example.demo.configs;
+package com.example.demo.dto;
 
 
 import lombok.AllArgsConstructor;
@@ -10,7 +10,11 @@ import lombok.NoArgsConstructor;
 @Builder
 @AllArgsConstructor
 @NoArgsConstructor
-public class AuthenticationResponse {
+public class AuthenticationResponse<T> {
 
+    private String status;
+    private String userMessage;
+    private String msgDeveloper;
+    private Object data;
     private String token;
 }

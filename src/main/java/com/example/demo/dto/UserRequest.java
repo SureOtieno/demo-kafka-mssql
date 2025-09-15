@@ -10,6 +10,7 @@ import lombok.*;
 public class UserRequest {
     private String username;
     private String email;
+    private String phoneNumber;
     private String password;
 
     @Enumerated(EnumType.STRING)
@@ -17,7 +18,8 @@ public class UserRequest {
 
     @Data
     @Builder
-    @RequiredArgsConstructor
+    @AllArgsConstructor
+    @NoArgsConstructor
     public static class AppUserRequestLogin {
         @NonNull
         private String username;
