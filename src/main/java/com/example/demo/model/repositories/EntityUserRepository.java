@@ -6,7 +6,7 @@ import org.springframework.stereotype.Repository;
 
 @Repository
 public interface EntityUserRepository extends JpaRepository<EntityUser, Integer> {
-    EntityUser findByUsername(String username);
     EntityUser findByEmail(String email);
+    EntityUser findByUsername(String username);
 
 }

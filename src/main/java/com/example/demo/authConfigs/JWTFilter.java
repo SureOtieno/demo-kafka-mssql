@@ -72,6 +72,7 @@ public class JWTFilter extends OncePerRequestFilter {
             UserDetails userDetails = this.userDetailsService.loadUserByUsername(username);
 
             if (jwtService.isValidToken(jwtToken, userDetails)) {
+                System.out.println("Token valid: " + jwtToken);
                 UsernamePasswordAuthenticationToken authT = new UsernamePasswordAuthenticationToken(userDetails, null, userDetails.getAuthorities());
 
                 authT.setDetails(new WebAuthenticationDetailsSource().buildDetails(request));

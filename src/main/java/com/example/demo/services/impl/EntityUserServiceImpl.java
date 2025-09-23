@@ -53,61 +53,83 @@ public class EntityUserServiceImpl implements EntityUserService {
     @Override
     public ResponseEntity<GenericResponse<EntityUser>> register(UserRequest appUserRequest) {
 
-        String username = appUserRequest.getUsername();
-        String email = appUserRequest.getEmail();
-        String password = appUserRequest.getPassword();
-        String phone = appUserRequest.getPhoneNumber();
-        Role role = appUserRequest.getRole();
+        try {
+            String surName = appUserRequest.getSurName();
+            String firstName = appUserRequest.getFirstName();
+            String otherName = appUserRequest.getOtherName();
+            String occupation = appUserRequest.getOccupation();
+            String email = appUserRequest.getEmail();
+            String dob = appUserRequest.getDob();
+            String address = appUserRequest.getAddress();
+            String country = appUserRequest.getCountry();
+            String password = appUserRequest.getPassword();
+            String phone = appUserRequest.getPhone();
+            Role role = appUserRequest.getRole();
 
-       EntityUser usernameExists = userRepo.findByUsername(username);
-        if (usernameExists != null) {
-            return ResponseUtil.buildResponse(
-                    HttpStatus.CONFLICT,
-                    Constants.RECORD_EXISTS,
-                    Constants.RECORD_EXISTS,
-                    usernameExists
-            );
-        }
-
-        EntityUser emailExists = userRepo.findByEmail(email);
-
-        if (emailExists != null) {
-            return ResponseUtil.buildResponse(
-                    HttpStatus.CONFLICT,
-                    Constants.RECORD_EXISTS,
-                    Constants.RECORD_EXISTS,
-                    emailExists
-            );
-        }
-
-
-        EntityUser user = EntityUser.builder()
-                .username(username)
-                .email(email)
-                .phoneNumber(phone)
-                .password(passwordEncoder.encode(password))
-                .role(role)
-                .build();
-
-
-        userRepo.save(user);
-
-        CompletableFuture<SendResult<String, UserRequest>> future =kafkaTemplate.send("user_signup", appUserRequest.getUsername(), appUserRequest);
-
-        future.whenComplete((result, e) -> {
-            if (e != null) {
-                LOGGER.log(Level.WARNING, "Failed to register user", e);
-            } else {
-                LOGGER.info("Successfully saved user to topic: " + result.getRecordMetadata().offset());
+            EntityUser usernameExists = userRepo.findByUsername(email);
+            if (usernameExists != null) {
+                return ResponseUtil.buildResponse(
+                        HttpStatus.CONFLICT,
+                        Constants.RECORD_EXISTS,
+                        Constants.RECORD_EXISTS,
+                        usernameExists
+                );
             }
-        });
+//
+//            EntityUser emailExists = userRepo.findByEmail(email);
+//
+//            if (emailExists != null) {
+//                return ResponseUtil.buildResponse(
+//                        HttpStatus.CONFLICT,
+//                        Constants.RECORD_EXISTS,
+//                        Constants.RECORD_EXISTS,
+//                        emailExists
+//                );
+//            }
 
-        return ResponseUtil.buildResponse(
-                HttpStatus.CREATED,
-                Constants.SUCCESS,
-                Constants.SUCCESS,
-                user
-        );
+
+            EntityUser user = EntityUser.builder()
+                    .firstName(firstName)
+                    .surName(surName)
+                    .otherName(otherName)
+                    .dob(dob)
+                    .address(address)
+                    .country(country)
+                    .occupation(occupation)
+                    .email(email)
+                    .username(email)
+                    .phoneNumber(phone)
+                    .password(passwordEncoder.encode(password))
+                    .role(role)
+                    .build();
+
+
+            userRepo.save(user);
+
+            CompletableFuture<SendResult<String, UserRequest>> future =kafkaTemplate.send("user_signup", appUserRequest.getEmail(), appUserRequest);
+
+            future.whenComplete((result, e) -> {
+                if (e != null) {
+                    LOGGER.log(Level.WARNING, "Failed to register user", e);
+                } else {
+                    LOGGER.info("Successfully saved user to topic: " + result.getRecordMetadata().offset());
+                }
+            });
+
+            return ResponseUtil.buildResponse(
+                    HttpStatus.CREATED,
+                    Constants.SUCCESS,
+                    Constants.SUCCESS,
+                    user
+            );
+        } catch (Exception e) {
+            return ResponseUtil.buildResponse(
+                    HttpStatus.INTERNAL_SERVER_ERROR,
+                    Constants.FAILED + "Registration failed. Please try again",
+                    Constants.FAILED + "Registration failed. Please try again" + e,
+                    null
+            );
+        }
     }
 
     @KafkaListener(topics = "user_signup", groupId = "user-group")
@@ -122,49 +144,102 @@ public class EntityUserServiceImpl implements EntityUserService {
 
     @Override
     public ResponseEntity<AuthenticationResponse<Object>> login(UserRequest.AppUserRequestLogin appRequest) throws Exception {
-        Authentication authentication =
-                authManager.authenticate(new UsernamePasswordAuthenticationToken(
-                        appRequest.getUsername(),
-                        appRequest.getPassword())
+        try {
+            Authentication authentication =
+                    authManager.authenticate(new UsernamePasswordAuthenticationToken(
+                            appRequest.getUsername(),
+                            appRequest.getPassword())
+                    );
+
+            if (authentication == null) {
+                return ResponseUtil.buildAuthResponse(
+                        HttpStatus.BAD_REQUEST,
+                        Constants.AUTH_FAILED,
+                        Constants.AUTH_FAILED,
+                        null,
+                        appRequest.getUsername()
                 );
+            }
 
-        var user = userRepo.findByUsername(appRequest.getUsername());
+            EntityUser user = userRepo.findByUsername(appRequest.getUsername());
 
-        if (user == null) {
+            if (user == null) {
+                return ResponseUtil.buildAuthResponse(
+                        HttpStatus.BAD_REQUEST,
+                        Constants.USER_NOT_FOUND + appRequest.getUsername() + " does not exist.",
+                        Constants.USER_NOT_FOUND,
+                        null,
+                        null
+                );
+            }
+
+
+            if (!authentication.isAuthenticated()) {
+                throw new Exception("Unable to authenticate user");
+            }
+
+            var jwtToken = jwtService.generateToken(user);
+
+            CompletableFuture<SendResult
+                    <String, UserRequest.AppUserRequestLogin>> future = loginKafkaTemplate.send("user_login", appRequest.getUsername(), appRequest);
+
+            future.whenComplete((result, e) -> {
+                if (e != null) {
+                    LOGGER.log(Level.WARNING, "Failed to register user", e);
+                } else {
+                    LOGGER.info("Successfully saved user to topic: " + result.getRecordMetadata().offset());
+                }
+            });
+
             return ResponseUtil.buildAuthResponse(
-                    HttpStatus.BAD_REQUEST,
-                    Constants.USER_NOT_FOUND + appRequest.getUsername() + " does not exist.",
-                    Constants.USER_NOT_FOUND,
+                    HttpStatus.OK,
+                    Constants.SUCCESS,
+                    Constants.SUCCESS,
+                    jwtToken,
+                    user
+            );
+        } catch (Exception e) {
+            return ResponseUtil.buildAuthResponse(
+                    HttpStatus.INTERNAL_SERVER_ERROR,
+                    Constants.AUTH_FAILED + " User login was unsuccessful.",
+                    Constants.AUTH_FAILED + " User login was unsuccessful." + e,
                     null,
                     null
             );
         }
+    }
 
+    @Override
+    public ResponseEntity<AuthenticationResponse<Object>> getUser(String username) throws Exception {
+        try {
+            EntityUser user = userRepo.findByUsername(username);
+            if (user == null) {
+                return ResponseUtil.buildAuthResponse(
+                        HttpStatus.NOT_FOUND,
+                        Constants.USER_NOT_FOUND,
+                        Constants.USER_NOT_FOUND,
+                        null,
+                        null
+                );
+            }
+            return ResponseUtil.buildAuthResponse(
+                    HttpStatus.OK,
+                    Constants.SUCCESS,
+                    Constants.SUCCESS,
+                    null,
+                    user
+            );
+        }catch (Exception e) {
+            return ResponseUtil.buildAuthResponse(
+                    HttpStatus.INTERNAL_SERVER_ERROR,
+                    Constants.FAILED + "An unexpected error occured",
+                    Constants.FAILED + e,
+                    null,
+                    e
 
-        if (!authentication.isAuthenticated()) {
-            throw new Exception("Unable to authenticate user");
+            );
         }
 
-        var jwtToken = jwtService.generateToken(user);
-
-        CompletableFuture<SendResult
-                <String, UserRequest.AppUserRequestLogin>> future = loginKafkaTemplate.send("user_login", appRequest.getUsername(), appRequest);
-
-        future.whenComplete((result, e) -> {
-            if (e != null) {
-                LOGGER.log(Level.WARNING, "Failed to register user", e);
-            } else {
-                LOGGER.info("Successfully saved user to topic: " + result.getRecordMetadata().offset());
-            }
-        });
-
-        return ResponseUtil.buildAuthResponse(
-                HttpStatus.OK,
-                Constants.SUCCESS,
-                Constants.SUCCESS,
-                jwtToken,
-                user
-        );
     }
 
     @KafkaListener(topics = "user_login", groupId = "user-group")

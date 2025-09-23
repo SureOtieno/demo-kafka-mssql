@@ -19,6 +19,15 @@ public class KafkaTopicConfig {
     }
 
     @Bean
+    public NewTopic findMailTopic() {
+        return TopicBuilder.name("find_mail")
+                .partitions(3)
+                .replicas(3)
+                .configs(Map.of("min.insync.replicas", "2"))
+                .build();
+    }
+
+    @Bean
     public NewTopic deleteMailTopic() {
         return TopicBuilder.name("delete_mail")
                 .partitions(3)

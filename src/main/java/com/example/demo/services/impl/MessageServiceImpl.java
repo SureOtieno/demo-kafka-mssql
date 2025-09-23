@@ -21,6 +21,7 @@ import org.springframework.kafka.support.SendResult;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 import java.util.logging.Level;
@@ -45,6 +46,11 @@ public class MessageServiceImpl implements MailService {
     public MessageServiceImpl( KafkaTemplate<String, MessageRequest> kafkaTemplate) {
 //        this.streamBridge = streamBridge;
         this.kafkaTemplate = kafkaTemplate;
+    }
+
+    @Override
+    public ResponseEntity<Object> getMails(Map<String, String> getParams) {
+        return null;
     }
 
     @Override
@@ -162,6 +168,11 @@ public class MessageServiceImpl implements MailService {
                 Constants.DELETED,
                 existingEmail
         );
+    }
+
+    @Override
+    public ResponseEntity<GenericResponse<Mails>> findMail(int id) {
+        return null;
     }
 //
 //    @KafkaListener(topics = "delete_mail", groupId = "mail-group")

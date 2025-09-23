@@ -10,6 +10,8 @@ import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
+import java.time.LocalDate;
+
 @Data
 @Entity
 @Builder
@@ -21,11 +23,30 @@ public class EntityUser {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private int id;
 
-    @NotBlank(message = "Username cannot be empty")
-    @Size(min = 6, max = 16, message = "Username must be between 6 and 16 characters")
+    @NotBlank(message = "First name is required")
+    private String firstName;
+
+    @NotBlank(message = "Surname is required")
+    private String surName;
+
+    private String otherName;
+
+    @NotBlank(message = "Date of birth is required")
+    private String dob;
+
+    @NotBlank(message = "Address is required")
+    private String address;
+
+    @NotBlank(message = "Username is required")
+    @Column(unique = true, nullable = false)
     private String username;
 
+    private String country;
+
+    private String occupation;
+
     @Email(message = "Invalid email format")
+    @Column(unique = true, nullable = false)
     private String email;
 
     @PhoneNumber

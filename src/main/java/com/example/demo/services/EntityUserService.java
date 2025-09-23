@@ -12,4 +12,5 @@ import org.springframework.stereotype.Service;
 public interface EntityUserService {
     ResponseEntity<GenericResponse<EntityUser>> register(UserRequest userRequest);
     ResponseEntity<AuthenticationResponse<Object>> login(UserRequest.AppUserRequestLogin appRequest) throws Exception;
+    ResponseEntity<AuthenticationResponse<Object>> getUser(String username) throws Exception;
 }

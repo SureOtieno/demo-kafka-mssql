@@ -43,7 +43,7 @@ public class JWTServiceImpl implements JWTService {
 
         return Jwts.builder()
                 .claims(claims)
-                .subject(appUser.getUsername())
+                .subject(appUser.getEmail())
                 .issuedAt(new Date(System.currentTimeMillis()))
                 .expiration(new Date(System.currentTimeMillis() + expiration))
                 .signWith(getSignInKey(), SignatureAlgorithm.HS256)

@@ -11,6 +11,8 @@ import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.Map;
+
 @RestController
 @RequestMapping("api/v1/mails")
 public class MailController {
@@ -34,8 +36,18 @@ public class MailController {
         return mailService.sendMessage(request);
     }
 
+    @GetMapping("/get_mails")
+    public ResponseEntity<Object> getMessages(@RequestParam Map<String, String> getParams) {
+        return mailService.getMails(getParams);
+    }
+
     @DeleteMapping("/delete/{id}")
-    public ResponseEntity<GenericResponse<Mails>> deleteMessage(@PathVariable int id) {
+    public ResponseEntity<GenericResponse<Mails>> deleteMail(@PathVariable int id) {
         return mailService.deleteMail(id);
+    }
+
+    @GetMapping("/get/{id}")
+    public ResponseEntity<GenericResponse<Mails>> getMail(@PathVariable int id) {
+        return mailService.findMail(id);
     }
 }
